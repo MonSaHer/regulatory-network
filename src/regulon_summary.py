@@ -22,10 +22,12 @@ for tf, gene, effect in interactions:
         regulon[tf] = []
     regulon[tf].append(gene)
 
+
 # Imprimimos el resumen de cada TF
 print("TF\tTotal genes\tGenes activados\tLista de genes")
 
 for tf in sorted(regulon):
     total_genes = len(regulon[tf])
     lista_genes = ", ".join(regulon[tf])
-    print(f"{tf}\t{total_genes}\t{lista_genes}")
+    genes_activados = sum(1 for t, g, e in interactions if t == tf and e == "+")
+    print(f"{tf}\t{total_genes}\t{genes_activados}\t{lista_genes}")
