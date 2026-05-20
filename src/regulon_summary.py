@@ -127,3 +127,7 @@ def main():
 
     output_filename = "data/results/regulon_summary.tsv"
     write_summary(regulon, output_filename)
+
+
+if __name__ == "__main__":
+    main()
