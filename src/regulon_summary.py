@@ -1,13 +1,44 @@
 import os
-
-# Declarar lista
-interactions = []
-
-filename = "data/raw/NetworkRegulatorGene.tsv"
+import argparse
 
 
-# Crear función para cargar interacciones
+def leer_argumentos():
+    parser = argparse.ArgumentParser(
+        description="Construye un resumen de regulon a partir de un archivo .tsv"
+    )
+
+    parser.add_argument("input_file", help="Nombre al archivo de interacciones")
+
+    parser.add_argument(
+        "output_file", help="Nombre al archivo de salida"
+    )  # argumento posicional
+
+    args = parser.parse_args()
+
+    return args
+
+
+###############
+# Lectura de archivo y extracción de interacciones
+###############
+# Responsabilidad: Leer interacciones desde archivo
+# Entrada: Archivo
+# Salida: Listas de interacciones (TF, gene, effect)
+###############
+
+
 def load_interactions(filename):
+    """Loads interactions from a TSV file.
+
+    Args:
+        filename (str): The path to the TSV file containing interactions.
+
+    Returns:
+        list: A list of tuples, each containing (TF, gene, effect).
+    """
+    # Declarar lista de interacciones
+    interactions = []
+
     if not os.path.exists(filename):
         print("Error: archivo no encontrado")
         exit(1)
@@ -48,12 +79,27 @@ def load_interactions(filename):
 
                 # Agregar interacción a la lista
                 interactions.append((TF, gene, effect))
+        return interactions
 
-    return interactions
+
+###############
+# Generar el diccionario de regulon por cada TF
+###############
+# Responsabilidad: Generar el diccionario con claves
+# Entrada: Interactions (TF, gene, effect)
+# Salida: Diccionario Regulon
+###############
 
 
-# Crear función para construir regulón
 def build_regulon(interactions):
+    """Builds the regulon dictionary from interactions.
+
+    Args:
+        interactions (list): List of tuples (TF, gene, effect).
+
+    Returns:
+        dict: Dictionary with TF as keys and dicts containing 'genes', 'activados', 'reprimidos'.
+    """
 
     # Crear diccionario con lista de genes
     regulon = {}
@@ -81,8 +127,22 @@ def build_regulon(interactions):
     return regulon
 
 
-# Crear función para determinar tipo de TF
+################
+# Determinar el tipo de TF (activador, represor, dual)
+# Entrada: Dccionario Regulon
+# Salida: Tipo de TF (activador, represor, dual)
+###############
+
+
 def tf_type(data):
+    """Determines the type of transcription factor based on activation and repression counts.
+
+    Args:
+        data (dict): Dictionary with 'activados' and 'reprimidos' counts.
+
+    Returns:
+        str: Type of TF ('activador', 'represor', or 'dual').
+    """
 
     activados = data["activados"]
     reprimidos = data["reprimidos"]
@@ -95,14 +155,23 @@ def tf_type(data):
     return tipo_tf
 
 
-def write_summary(regulon, output_file):
+###############
+# Imprimir el resumen de cada TF
+###############
+# Responsabilidad: Crear un archivo de resumen
+# Entrada: Diccionario Regulon
+# Salida: Archivo de resumen
+###############
+
+
+def write_summary(regulon, output_filename):
     """Writes the regulon summary to a TSV file.
     Args:
         regulon (dict): Dictionary with TF as keys and dicts containing 'genes', 'activados', 'reprimidos'.
-        output_file (str): Path to the output file.
+        output_filename (str): Path to the output file.
     """
 
-    with open(output_file, "w") as f:
+    with open(output_filename, "w") as f:
         f.write("TF\tTotal de Genes\t Activados\t Reprimidos\tTipo\tLista de genes\n")
 
         for TF in sorted(regulon):
@@ -118,14 +187,20 @@ def write_summary(regulon, output_file):
             )
 
 
+#######
+# Main
+#######
+
+
 def main():
     """Main function to load interactions, build regulon, and write summary."""
-    filename = "data/raw/NetworkRegulatorGene.tsv"
+    argumentos = leer_argumentos()
+    filename = argumentos.input_file
+    output_filename = argumentos.output_file
     interactions = load_interactions(filename)
 
     regulon = build_regulon(interactions)
 
-    output_filename = "data/results/regulon_summary.tsv"
     write_summary(regulon, output_filename)
 
 
