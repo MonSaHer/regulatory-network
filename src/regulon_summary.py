@@ -9,15 +9,13 @@ def leer_argumentos():
 
     parser.add_argument("input_file", help="Nombre al archivo de interacciones")
 
-    parser.add_argument(
-        "output_file", help="Nombre al archivo de salida"
-    )  # argumento posicional
+    parser.add_argument("output_file", help="Nombre al archivo de salida")
 
     parser.add_argument(
         "--min_genes",
         type=int,
         default=0,
-        help="Número mínimo de genes regulados por TF",
+        help="Minimum number of regulated genes per TF",
     )
 
     args = parser.parse_args()
@@ -98,7 +96,20 @@ def load_interactions(filename):
 ###############
 
 
-def build_regulon(interactions):
+def filter_regulon_by_min_genes(regulon, min_genes):
+    """
+    Filter TFs by minimum number of genes.
+    """
+
+    filtered_regulon = {}
+
+    for tf, genes in regulon.items():
+
+        if len(genes) >= min_genes:
+            filtered_regulon[tf] = genes
+
+    return filtered_regulon
+
     """Builds the regulon dictionary from interactions.
 
     Args:
@@ -226,14 +237,22 @@ def write_summary(regulon, output_filename):
 
 
 def main():
-    """Main function to load interactions, build regulon, and write summary."""
-    argumentos = leer_argumentos()
-    filename = argumentos.input_file
-    output_filename = argumentos.output_file
-    interactions = load_interactions(filename)
-    regulon = build_regulon(interactions)
-    filtered_regulon = filter_regulon_by_gene_count(regulon, argumentos.min_genes)
-    write_summary(filtered_regulon, output_filename)
+
+    def main():
+        """Main function to load interactions, build regulon, and write summary."""
+
+        argumentos = leer_argumentos()
+
+        filename = argumentos.input_file
+        output_filename = argumentos.output_file
+
+        interactions = load_interactions(filename)
+
+        regulon = build_regulon(interactions)
+
+        regulon = filter_regulon_by_min_genes(regulon, argumentos.min_genes)
+
+        write_summary(regulon, output_filename)
 
 
 if __name__ == "__main__":
