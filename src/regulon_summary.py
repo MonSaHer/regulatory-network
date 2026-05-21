@@ -13,6 +13,13 @@ def leer_argumentos():
         "output_file", help="Nombre al archivo de salida"
     )  # argumento posicional
 
+    parser.add_argument(
+        "--min_genes",
+        type=int,
+        default=0,
+        help="Número mínimo de genes regulados por TF",
+    )
+
     args = parser.parse_args()
 
     return args
@@ -127,6 +134,32 @@ def build_regulon(interactions):
     return regulon
 
 
+# Guardar solo los genes mayores a gen_min
+#################
+# Responsabilidad: Generar el diccionario filtrado con claves
+# Entrada: Diccionario Regulon, número mínimo de genes
+# Salida: Diccionario Regulon filtrado
+###############
+
+
+def filter_regulon_by_gene_count(regulon, min_genes):
+    """Filtra el regulon para incluir solo TFs que regulan al menos un número mínimo de genes.
+
+    Args:
+        regulon (dict): Diccionario original
+        min_genes (int): Numero mínimo de genes regulados para incluir un TF en el resumen
+
+    Returns:
+        dict: un regulon filtrado que solo incluye TFs con al menos min_genes regulados
+    """
+    filtered_regulon = {}
+    for TF, data in regulon.items():
+        gene_count = len(data["genes"])
+        if gene_count >= min_genes:
+            filtered_regulon[TF] = data
+    return filtered_regulon
+
+
 ################
 # Determinar el tipo de TF (activador, represor, dual)
 # Entrada: Dccionario Regulon
@@ -198,10 +231,9 @@ def main():
     filename = argumentos.input_file
     output_filename = argumentos.output_file
     interactions = load_interactions(filename)
-
     regulon = build_regulon(interactions)
-
-    write_summary(regulon, output_filename)
+    filtered_regulon = filter_regulon_by_gene_count(regulon, argumentos.min_genes)
+    write_summary(filtered_regulon, output_filename)
 
 
 if __name__ == "__main__":
