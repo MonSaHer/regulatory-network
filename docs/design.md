@@ -18,3 +18,12 @@
 5. Contar genes por TF.
 
 6. Imprimir la tabla resumen.
+
+
+## Actualización v1.2
+
+El programa recibirá argumentos desde la línea de comandos.
+
+Flujo:
+
+usuario → CLI → main() → funciones
